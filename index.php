@@ -15,15 +15,19 @@
             </ul>
         </div>
         <div id="content">
-            <?php 
-                $content = '';
-                if (isset($_GET['content'])):
-                    $content = $_GET['content'];
-                    $content = filter_var($content, FILTER_SANITIZE_STRING);
-                endif;
-                    $content = (empty($content)) ? "Home" : $content;
+            <?php
+                // Whitelist of allowed pages to prevent path traversal
+                $allowed_pages = ['Home', 'FrontRoom', 'BackGarden'];
+
+                $content = isset($_GET['content']) ? $_GET['content'] : 'Home';
+
+                // Security: Only allow whitelisted pages
+                if (!in_array($content, $allowed_pages, true)) {
+                    $content = 'Home';
+                }
+
                 include 'content/' . $content . '.php';
-            ?>    
+            ?>
         </div>
     </body>
 </html>

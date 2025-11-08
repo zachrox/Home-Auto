@@ -1,25 +1,16 @@
 <?php
-    $servername = "localhost";
-    $username = "root";
-    $password = "ADMIN";
-    $dbname = "8266Data";
+require_once __DIR__ . '/../config/database.php';
 
-    // Create connection
-    $conn = new mysqli($servername, $username, $password, $dbname);
-    // Check connection
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
+$conn = getDbConnection();
 
-    $sql = "SELECT * FROM 8266Data.TempData ORDER BY id DESC LIMIT 1";
-    $result = $conn->query($sql);
+$sql = "SELECT SunLight FROM 8266Data.TempData ORDER BY id DESC LIMIT 1";
+$result = $conn->query($sql);
 
-    if ($result->num_rows > 0) {
-        // output data of each row
-        while($row = $result->fetch_assoc()) {
-            echo $row["SunLight"];
-        }
-    } else {
-        echo "0";
-    }
-    $conn->close();
+if ($result && $result->num_rows > 0) {
+    $row = $result->fetch_assoc();
+    echo $row["SunLight"];
+} else {
+    echo "0";
+}
+
+$conn->close();

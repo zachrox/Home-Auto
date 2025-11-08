@@ -6,23 +6,24 @@
       google.charts.setOnLoadCallback(drawHerbChart);
       google.charts.setOnLoadCallback(drawVeggieChart);
 
-      function loadSensorData(endpoint, callback) {
-        var xhr = new XMLHttpRequest();
-        xhr.onreadystatechange = function() {
-          if (xhr.readyState == 4 && xhr.status == 200) {
-            var value = parseFloat(xhr.responseText);
-            if (!isNaN(value)) {
-              callback(value);
-            }
+      async function loadSensorData(endpoint) {
+        try {
+          const response = await fetch("content/" + endpoint);
+          if (!response.ok) {
+            throw new Error('Network response was not ok');
           }
-        };
-        xhr.open("GET", "content/" + endpoint, true);
-        xhr.send();
+          const text = await response.text();
+          const value = parseFloat(text);
+          return isNaN(value) ? 0 : value;
+        } catch (error) {
+          console.error('Error loading sensor data:', error);
+          return 0;
+        }
       }
 
       function drawHerbChart() {
 
-        var data = google.visualization.arrayToDataTable([
+        const data = google.visualization.arrayToDataTable([
           ['Label', 'Value'],
           ['Temp', 0],
           ['Humidity', 0],
@@ -30,47 +31,43 @@
           ['Sun Light', 0]
         ]);
 
-        var options = {
+        const options = {
           width: 500, height: 150,
           redFrom: 90, redTo: 100,
           yellowFrom:75, yellowTo: 90,
           minorTicks: 5
         };
 
-        var chart = new google.visualization.Gauge(document.getElementById('chart_div'));
+        const chart = new google.visualization.Gauge(document.getElementById('chart_div'));
 
         chart.draw(data, options);
 
-        setInterval(function() {
-          loadSensorData('tempSense.php', function(temp) {
-            data.setValue(0, 1, temp);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const temp = await loadSensorData('tempSense.php');
+          data.setValue(0, 1, temp);
+          chart.draw(data, options);
         }, 1300);
-        setInterval(function() {
-          loadSensorData('humiditySense.php', function(humidity) {
-            data.setValue(1, 1, humidity);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const humidity = await loadSensorData('humiditySense.php');
+          data.setValue(1, 1, humidity);
+          chart.draw(data, options);
         }, 1100);
 
-        setInterval(function() {
-          loadSensorData('soilSense.php', function(soil) {
-            data.setValue(2, 1, soil);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const soil = await loadSensorData('soilSense.php');
+          data.setValue(2, 1, soil);
+          chart.draw(data, options);
         }, 1000);
-        setInterval(function() {
-          loadSensorData('sunlightSense.php', function(sunlight) {
-            data.setValue(3, 1, sunlight);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const sunlight = await loadSensorData('sunlightSense.php');
+          data.setValue(3, 1, sunlight);
+          chart.draw(data, options);
         }, 1200);
       }
 
       function drawVeggieChart() {
 
-        var data = google.visualization.arrayToDataTable([
+        const data = google.visualization.arrayToDataTable([
           ['Label', 'Value'],
           ['Temp', 0],
           ['Humidity', 0],
@@ -78,42 +75,38 @@
           ['Sun Light', 0]
         ]);
 
-        var options = {
+        const options = {
           width: 500, height: 150,
           redFrom: 90, redTo: 100,
           yellowFrom:75, yellowTo: 90,
           minorTicks: 5
         };
 
-        var chart = new google.visualization.Gauge(document.getElementById('chart_div2'));
+        const chart = new google.visualization.Gauge(document.getElementById('chart_div2'));
 
         chart.draw(data, options);
 
-        setInterval(function() {
-          loadSensorData('tempSense.php', function(temp) {
-            data.setValue(0, 1, temp);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const temp = await loadSensorData('tempSense.php');
+          data.setValue(0, 1, temp);
+          chart.draw(data, options);
         }, 1300);
-        setInterval(function() {
-          loadSensorData('humiditySense.php', function(humidity) {
-            data.setValue(1, 1, humidity);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const humidity = await loadSensorData('humiditySense.php');
+          data.setValue(1, 1, humidity);
+          chart.draw(data, options);
         }, 1100);
 
 
-        setInterval(function() {
-          loadSensorData('soilSense.php', function(soil) {
-            data.setValue(2, 1, soil);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const soil = await loadSensorData('soilSense.php');
+          data.setValue(2, 1, soil);
+          chart.draw(data, options);
         }, 1000);
-        setInterval(function() {
-          loadSensorData('sunlightSense.php', function(sunlight) {
-            data.setValue(3, 1, sunlight);
-            chart.draw(data, options);
-          });
+        setInterval(async function() {
+          const sunlight = await loadSensorData('sunlightSense.php');
+          data.setValue(3, 1, sunlight);
+          chart.draw(data, options);
         }, 1200);
       }
 </script>
