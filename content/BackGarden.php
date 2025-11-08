@@ -5,9 +5,18 @@
       google.charts.load('current', {'packages':['gauge']});
       google.charts.setOnLoadCallback(drawChart);
 
-      function loadTempSense() {
-        //ajax or something to use the tempSense.php file to get SQL data
-
+      function loadTempSense(callback) {
+        var xhr = new XMLHttpRequest();
+        xhr.onreadystatechange = function() {
+          if (xhr.readyState == 4 && xhr.status == 200) {
+            var temp = parseFloat(xhr.responseText);
+            if (!isNaN(temp)) {
+              callback(temp);
+            }
+          }
+        };
+        xhr.open("GET", "content/tempSense.php", true);
+        xhr.send();
       }
 
       function drawChart() {
@@ -32,8 +41,10 @@
         chart.draw(data, options);
 
         setInterval(function() {
-          data.setValue(0, 1, loadTempSense(););
-          chart.draw(data, options);
+          loadTempSense(function(temp) {
+            data.setValue(0, 1, temp);
+            chart.draw(data, options);
+          });
         }, 1300);
         setInterval(function() {
           data.setValue(1, 1, 0);
